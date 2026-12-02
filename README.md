@@ -19,8 +19,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zhoujinq/customer-commitment-ledger"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/pin-customer-commitment-ledger-dark.svg"><img alt="销售辅助系统 · customer-commitment-ledger" src="assets/cards/pin-customer-commitment-ledger-light.svg"></picture></a>
-  <a href="https://github.com/zhoujinq/model-cutline"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/pin-model-cutline-dark.svg"><img alt="模型斩杀线 · model-cutline" src="assets/cards/pin-model-cutline-light.svg"></picture></a>
+  <a href="https://github.com/zhoujinq/customer-commitment-ledger"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/pin-customer-commitment-ledger-dark.svg"><img alt="AI销售助手 · customer-commitment-ledger" src="assets/cards/pin-customer-commitment-ledger-light.svg"></picture></a>
+  <a href="https://github.com/zhoujinq/model-cutline"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/cards/pin-model-cutline-dark.svg"><img alt="AI模型斩杀线 · model-cutline" src="assets/cards/pin-model-cutline-light.svg"></picture></a>
 </p>
 
 <h2 align="center">Stats · 数据</h2>

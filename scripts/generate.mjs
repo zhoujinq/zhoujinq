@@ -34,13 +34,15 @@ const theme = {
 const projects = [
   {
     repo: "customer-commitment-ledger",
+    title: "AI销售助手",
     lines: ["把客户资料、方案与承诺串起来，", "打开就知道今天该跟进谁。"],
-    meta: "HTML · 销售辅助系统",
+    meta: "HTML · customer-commitment-ledger",
   },
   {
     repo: "model-cutline",
+    title: "AI模型斩杀线",
     lines: ["AA × AIHOT 六指标对比，", "用 Pareto 前沿看清模型边界。"],
-    meta: "HTML · 模型斩杀线",
+    meta: "HTML · model-cutline",
   },
 ];
 
@@ -142,7 +144,7 @@ function projectCard(project, index, mode, previewB64) {
 <image x="1" y="1" width="398" height="150" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})" href="data:image/png;base64,${previewB64}"/>
 <rect x="1" y="150" width="398" height="1" fill="${t.border}"/>
 <rect x="20" y="163" width="4" height="17" rx="2" fill="${t.accent}"/>
-<text x="34" y="177" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="700" fill="${t.foreground}">${escapeXml(project.repo)}</text>
+<text x="34" y="178" font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="17" font-weight="700" letter-spacing="1" fill="${t.foreground}">${escapeXml(project.title)}</text>
 <text x="378" y="176" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="${t.muted}">${number} / BUILD</text>
 <text x="20" y="199" font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" fill="${t.muted}">${escapeXml(project.lines[0])}</text>
 <text x="20" y="216" font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" fill="${t.muted}">${escapeXml(project.lines[1])}</text>
