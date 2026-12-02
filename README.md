@@ -7,7 +7,7 @@
 
 <p align="center">Stay curious. Vibe-coding things. Live well.<br>保持好奇，边学边做，也认真生活。</p>
 
-<p align="center">个人主页 · <a href="https://zhoujinq.github.io/">zhoujinq.github.io</a><br>邮箱 · <a href="mailto:2336097716@qq.com">给我写信</a></p>
+<p align="center">个人主页 · <a href="https://zhoujinq.github.io/">zhoujinq.github.io</a><br>邮箱 · <a href="mailto:2336097716@qq.com">email</a></p>
 
 <h2 align="center">Projects · 项目</h2>
 
