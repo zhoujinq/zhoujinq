@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateSnakeAnimation } from "generate-snake-animation";
@@ -38,29 +38,9 @@ const projects = [
     meta: "HTML · 销售辅助系统",
   },
   {
-    repo: "growing-assistant-skill",
-    lines: ["让助手记住事实、偏好与成长，", "而不是每次重新自我介绍。"],
-    meta: "SKILL · PERSONAL AI",
-  },
-  {
     repo: "model-cutline",
     lines: ["AA × AIHOT 六指标对比，", "用 Pareto 前沿看清模型边界。"],
     meta: "HTML · 模型斩杀线",
-  },
-  {
-    repo: "po-wan-juan",
-    lines: ["把阅读、记录与感悟整理成分身，", "持续蒸馏自己的判断。"],
-    meta: "SKILL · 破万卷",
-  },
-  {
-    repo: "n1-study-dashboard",
-    lines: ["51 套真题按考期归档，", "按真实进度推进日语 N1 备考。"],
-    meta: "JAVASCRIPT · N1 备考教练",
-  },
-  {
-    repo: "resume-master",
-    lines: ["YAML → HTML → PDF 一体化，", "内容与版式双门禁的中文简历。"],
-    meta: "PYTHON · 简历工坊 PRO",
   },
 ];
 
@@ -150,20 +130,26 @@ function stack(mode) {
   return svg(600, 40, "AI Agents · HTML / CSS · JavaScript · Python · GitHub Actions", body);
 }
 
-function projectCard(project, index, mode) {
+function projectCard(project, index, mode, previewB64) {
   const t = theme[mode];
   const number = String(index + 1).padStart(2, "0");
+  const clip = `pv-${project.repo}-${mode}`;
   const body = `
-<rect x=".5" y=".5" width="399" height="139" rx="12" fill="${t.card}" stroke="${t.border}"/>
-<rect x="20" y="19" width="4" height="19" rx="2" fill="${t.accent}"/>
-<text x="34" y="35" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" font-weight="700" fill="${t.foreground}">${escapeXml(project.repo)}</text>
-<text x="378" y="25" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="${t.muted}">${number} / BUILD</text>
-<text x="20" y="67" font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="${t.muted}">${escapeXml(project.lines[0])}</text>
-<text x="20" y="88" font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="13" fill="${t.muted}">${escapeXml(project.lines[1])}</text>
-<circle cx="25" cy="117" r="4" fill="${t.accent}"/>
-<text x="36" y="121" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="${t.muted}" letter-spacing=".4">${escapeXml(project.meta)}</text>
-<text x="378" y="121" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="${t.foreground}">↗</text>`;
-  return svg(400, 140, project.repo, body);
+<defs>
+  <clipPath id="${clip}"><rect x="1" y="1" width="398" height="150" rx="11"/></clipPath>
+</defs>
+<rect x=".5" y=".5" width="399" height="249" rx="12" fill="${t.card}" stroke="${t.border}"/>
+<image x="1" y="1" width="398" height="150" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clip})" href="data:image/png;base64,${previewB64}"/>
+<rect x="1" y="150" width="398" height="1" fill="${t.border}"/>
+<rect x="20" y="163" width="4" height="17" rx="2" fill="${t.accent}"/>
+<text x="34" y="177" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" font-weight="700" fill="${t.foreground}">${escapeXml(project.repo)}</text>
+<text x="378" y="176" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="${t.muted}">${number} / BUILD</text>
+<text x="20" y="199" font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" fill="${t.muted}">${escapeXml(project.lines[0])}</text>
+<text x="20" y="216" font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" fill="${t.muted}">${escapeXml(project.lines[1])}</text>
+<circle cx="25" cy="232" r="4" fill="${t.accent}"/>
+<text x="36" y="236" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="${t.muted}" letter-spacing=".4">${escapeXml(project.meta)}</text>
+<text x="378" y="236" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="${t.foreground}">↗</text>`;
+  return svg(400, 250, project.repo, body);
 }
 
 function statsCard(data, mode) {
@@ -324,11 +310,16 @@ async function generateSnake() {
 }
 
 console.log("Generating identity, stack and project cards…");
+const previews = {};
+for (const project of projects) {
+  const buf = await readFile(outputPath(`assets/previews/${project.repo}.png`));
+  previews[project.repo] = buf.toString("base64");
+}
 await Promise.all([
   ...modes.map((mode) => save(`assets/banner-${mode}.svg`, banner(mode))),
   ...modes.map((mode) => save(`assets/stack-${mode}.svg`, stack(mode))),
   ...projects.flatMap((project, index) =>
-    modes.map((mode) => save(`assets/cards/pin-${project.repo}-${mode}.svg`, projectCard(project, index, mode))),
+    modes.map((mode) => save(`assets/cards/pin-${project.repo}-${mode}.svg`, projectCard(project, index, mode, previews[project.repo]))),
   ),
 ]);
 
