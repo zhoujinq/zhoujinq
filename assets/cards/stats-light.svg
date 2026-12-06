@@ -7,7 +7,7 @@
 <text x="444" y="28" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="#756e64" letter-spacing="1">PUBLIC SIGNALS</text>
 <rect x="20" y="53" width="7" height="7" rx="1.5" fill="#c9633c"/>
 <text x="36" y="61" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#756e64">Public repositories</text>
-<text x="444" y="61" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#282522">11</text>
+<text x="444" y="61" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#282522">12</text>
 <rect x="20" y="75" width="7" height="7" rx="1.5" fill="#e7e0d5"/>
 <text x="36" y="83" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="12" fill="#756e64">Total stars earned</text>
 <text x="444" y="83" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#282522">11</text>
