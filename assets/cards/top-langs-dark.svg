@@ -5,25 +5,25 @@
 <rect x=".5" y=".5" width="299" height="194" rx="12" fill="#171614" stroke="#37332d"/>
 <text x="20" y="30" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="650" fill="#f4efe7">Top Languages</text>
 <rect x="20" y="47" width="260" height="9" rx="2" fill="#37332d"/>
-<rect x="20.00" y="47" width="209.89" height="9" rx="2" fill="#e34c26"/>
-<rect x="229.89" y="47" width="31.79" height="9" rx="2" fill="#3572a5"/>
-<rect x="261.67" y="47" width="11.86" height="9" rx="2" fill="#f1e05a"/>
-<rect x="273.53" y="47" width="3.05" height="9" rx="2" fill="#8b8378"/>
-<rect x="276.59" y="47" width="2.94" height="9" rx="2" fill="#3178c6"/>
-<rect x="279.53" y="47" width="1.00" height="9" rx="2" fill="#663399"/>
-<rect x="280.53" y="47" width="1.00" height="9" rx="2" fill="#8b8378"/>
+<rect x="20.00" y="47" width="228.20" height="9" rx="2" fill="#e34c26"/>
+<rect x="248.20" y="47" width="20.10" height="9" rx="2" fill="#3572a5"/>
+<rect x="268.30" y="47" width="7.61" height="9" rx="2" fill="#f1e05a"/>
+<rect x="275.91" y="47" width="1.93" height="9" rx="2" fill="#8b8378"/>
+<rect x="277.84" y="47" width="1.86" height="9" rx="2" fill="#3178c6"/>
+<rect x="279.70" y="47" width="1.00" height="9" rx="2" fill="#663399"/>
+<rect x="280.70" y="47" width="1.00" height="9" rx="2" fill="#8b8378"/>
 <circle cx="24" cy="78" r="4" fill="#e34c26"/>
-<text x="34" y="82" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">HTML 80.73%</text>
+<text x="34" y="82" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">HTML 87.77%</text>
 <circle cx="166" cy="78" r="4" fill="#3572a5"/>
-<text x="176" y="82" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">Python 12.23%</text>
+<text x="176" y="82" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">Python 7.73%</text>
 <circle cx="24" cy="102" r="4" fill="#f1e05a"/>
-<text x="34" y="106" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">JavaScript 4.56%</text>
+<text x="34" y="106" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">JavaScript 2.93%</text>
 <circle cx="166" cy="102" r="4" fill="#8b8378"/>
-<text x="176" y="106" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">PowerShell 1.17%</text>
+<text x="176" y="106" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">PowerShell 0.74%</text>
 <circle cx="24" cy="126" r="4" fill="#3178c6"/>
-<text x="34" y="130" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">TypeScript 1.13%</text>
+<text x="34" y="130" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">TypeScript 0.72%</text>
 <circle cx="166" cy="126" r="4" fill="#663399"/>
-<text x="176" y="130" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">CSS 0.17%</text>
+<text x="176" y="130" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">CSS 0.11%</text>
 <circle cx="24" cy="150" r="4" fill="#8b8378"/>
 <text x="34" y="154" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">Batchfile 0.01%</text>
 <text x="20" y="181" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#b0a79b" letter-spacing=".4">BY CODE BYTES · PUBLIC REPOS</text>
