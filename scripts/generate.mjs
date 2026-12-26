@@ -1,14 +1,13 @@
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { generateSnakeAnimation } from "generate-snake-animation";
 
-const username = "zhoujinq";
+export const username = "zhoujinq";
 const token = process.env.GITHUB_TOKEN ?? "";
 const root = fileURLToPath(new URL("../", import.meta.url));
-const modes = ["light", "dark"];
+export const modes = ["light", "dark"];
 
-const theme = {
+export const theme = {
   light: {
     background: "#fffefa",
     card: "#fffefa",
@@ -31,7 +30,7 @@ const theme = {
   },
 };
 
-const projects = [
+export const projects = [
   {
     repo: "customer-commitment-ledger",
     title: "AI销售助手",
@@ -46,7 +45,7 @@ const projects = [
   },
 ];
 
-const languageColors = {
+export const languageColors = {
   HTML: "#e34c26",
   CSS: "#663399",
   JavaScript: "#f1e05a",
@@ -59,13 +58,17 @@ const languageColors = {
   Other: "#8b8378",
 };
 
-const escapeXml = (value) =>
+const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+export const escapeXml = (value) =>
   String(value)
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&apos;");
+
+const sanitizeSvgId = (value) => String(value).replace(/[^a-zA-Z0-9_-]/g, "-");
 
 const outputPath = (relative) => path.join(root, relative);
 
@@ -75,7 +78,7 @@ async function save(relative, content) {
   await writeFile(destination, content, "utf8");
 }
 
-function svg(width, height, title, body) {
+export function svg(width, height, title, body) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" fill="none" role="img" aria-labelledby="title desc">
 <title id="title">${escapeXml(title)}</title>
 <desc id="desc">${escapeXml(title)} · zhoujinq GitHub profile</desc>
@@ -84,7 +87,7 @@ ${body}
 `;
 }
 
-function banner(mode) {
+export function banner(mode) {
   const t = theme[mode];
   const dots = [];
   for (let y = 18; y <= 212; y += 12) {
@@ -123,7 +126,7 @@ ${dots.join("\n")}
   return svg(880, 230, "周锦全 · AI Native Builder / Technical Sales", body);
 }
 
-function stack(mode) {
+export function stack(mode) {
   const t = theme[mode];
   const body = `
 <rect x="20" y=".5" width="560" height="39" rx="10" fill="${t.card}" stroke="${t.border}"/>
@@ -132,10 +135,12 @@ function stack(mode) {
   return svg(600, 40, "AI Agents · HTML / CSS · JavaScript · Python · GitHub Actions", body);
 }
 
-function projectCard(project, index, mode, previewB64) {
+export function projectCard(project, index, mode, previewB64) {
   const t = theme[mode];
   const number = String(index + 1).padStart(2, "0");
-  const clip = `pv-${project.repo}-${mode}`;
+  const clip = `pv-${sanitizeSvgId(project.repo)}-${mode}`;
+  const line0 = project.lines?.[0] ?? "";
+  const line1 = project.lines?.[1] ?? "";
   const body = `
 <defs>
   <clipPath id="${clip}"><rect x="1" y="1" width="398" height="150" rx="11"/></clipPath>
@@ -146,15 +151,15 @@ function projectCard(project, index, mode, previewB64) {
 <rect x="20" y="163" width="4" height="17" rx="2" fill="${t.accent}"/>
 <text x="34" y="178" font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="17" font-weight="700" letter-spacing="1" fill="${t.foreground}">${escapeXml(project.title)}</text>
 <text x="378" y="176" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" fill="${t.muted}">${number} / BUILD</text>
-<text x="20" y="199" font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" fill="${t.muted}">${escapeXml(project.lines[0])}</text>
-<text x="20" y="216" font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" fill="${t.muted}">${escapeXml(project.lines[1])}</text>
+<text x="20" y="199" font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" fill="${t.muted}">${escapeXml(line0)}</text>
+<text x="20" y="216" font-family="PingFang SC, Microsoft YaHei, Noto Sans SC, sans-serif" font-size="12.5" fill="${t.muted}">${escapeXml(line1)}</text>
 <circle cx="25" cy="232" r="4" fill="${t.accent}"/>
 <text x="36" y="236" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" fill="${t.muted}" letter-spacing=".4">${escapeXml(project.meta)}</text>
 <text x="378" y="236" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="15" fill="${t.foreground}">↗</text>`;
   return svg(400, 250, project.repo, body);
 }
 
-function statsCard(data, mode) {
+export function statsCard(data, mode) {
   const t = theme[mode];
   const metrics = [
     ["Public repositories", data.publicRepos],
@@ -176,35 +181,92 @@ function statsCard(data, mode) {
 <text x="20" y="30" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="650" fill="${t.foreground}">GitHub Stats</text>
 <text x="444" y="28" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" fill="${t.muted}" letter-spacing="1">PUBLIC SIGNALS</text>
 ${rows}
-<text x="20" y="181" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="${t.muted}" letter-spacing=".6">SYNCED ${data.date} · PUBLIC DATA ONLY</text>`;
+<text x="20" y="181" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="${t.muted}" letter-spacing=".6">SYNCED ${escapeXml(data.date)} · PUBLIC DATA ONLY</text>`;
   return svg(467, 195, "GitHub Stats · zhoujinq", body);
 }
 
-function topLanguagesCard(languages, mode) {
+export function computeBarWidths(languages, barWidth = 260, minWidth = 1) {
+  const count = languages.length;
+  if (count === 0 || barWidth <= 0) return [];
+  if (count * minWidth >= barWidth) {
+    return languages.map(() => barWidth / count);
+  }
+  const pinned = new Array(count).fill(false);
+  const widths = new Array(count).fill(0);
+  while (true) {
+    let pinnedCount = 0;
+    let remainingValue = 0;
+    for (let i = 0; i < count; i += 1) {
+      if (pinned[i]) pinnedCount += 1;
+      else remainingValue += languages[i].value;
+    }
+    const remainingWidth = barWidth - pinnedCount * minWidth;
+    let newlyPinned = false;
+    for (let i = 0; i < count; i += 1) {
+      if (pinned[i]) {
+        widths[i] = minWidth;
+        continue;
+      }
+      const w = remainingValue > 0 ? remainingWidth * (languages[i].value / remainingValue) : 0;
+      if (w < minWidth) {
+        pinned[i] = true;
+        widths[i] = minWidth;
+        newlyPinned = true;
+      } else {
+        widths[i] = w;
+      }
+    }
+    if (!newlyPinned) break;
+  }
+  return widths;
+}
+
+export function topLanguagesCard(languages, mode) {
   const t = theme[mode];
-  const total = languages.reduce((sum, language) => sum + language.value, 0);
+  const validLanguages = Array.isArray(languages)
+    ? languages
+        .filter((language) => language && Number.isFinite(language.value) && language.value > 0)
+        .slice(0, 8)
+    : [];
+  const total = validLanguages.reduce((sum, language) => sum + language.value, 0);
   const bar = [];
   const legends = [];
+  const defs = [];
   if (total > 0) {
-    let x = 20;
-    bar.push(`<rect x="20" y="47" width="260" height="9" rx="2" fill="${t.border}"/>`);
-    languages.forEach((language, index) => {
+    const barStart = 20;
+    const barWidth = 260;
+    const barEnd = barStart + barWidth;
+    const clipId = `lang-bar-${mode}`;
+    defs.push(`<defs>
+  <clipPath id="${clipId}"><rect x="${barStart}" y="47" width="${barWidth}" height="9" rx="2"/></clipPath>
+</defs>`);
+    const widths = computeBarWidths(validLanguages, barWidth, 1);
+    const segments = [];
+    let x = barStart;
+    bar.push(`<rect x="${barStart}" y="47" width="${barWidth}" height="9" rx="2" fill="${t.border}"/>`);
+    validLanguages.forEach((language, index) => {
       const ratio = language.value / total;
-      const width = Math.max(1, 260 * ratio);
-      bar.push(`<rect x="${x.toFixed(2)}" y="47" width="${Math.max(0, width).toFixed(2)}" height="9" rx="2" fill="${language.color}"/>`);
+      const isLast = index === validLanguages.length - 1;
+      const width = isLast ? Math.max(0, barEnd - x) : Math.max(0, Math.min(widths[index], barEnd - x));
+      const color = escapeXml(language.color || languageColors.Other);
+      segments.push(`<rect x="${x.toFixed(2)}" y="47" width="${width.toFixed(2)}" height="9" fill="${color}"/>`);
       x += width;
       const row = Math.floor(index / 2);
       const column = index % 2;
       const lx = 20 + column * 142;
       const ly = 82 + row * 24;
       const percentage = `${(ratio * 100).toFixed(2)}%`;
-      legends.push(`<circle cx="${lx + 4}" cy="${ly - 4}" r="4" fill="${language.color}"/>
+      legends.push(`<circle cx="${lx + 4}" cy="${ly - 4}" r="4" fill="${color}"/>
 <text x="${lx + 14}" y="${ly}" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="${t.muted}">${escapeXml(language.name)} ${percentage}</text>`);
     });
+    bar.push(`<g clip-path="url(#${clipId})">
+${segments.join("\n")}
+</g>`);
   } else {
     legends.push(`<text x="20" y="85" font-family="Segoe UI, sans-serif" font-size="12" fill="${t.muted}">No public language data yet.</text>`);
   }
   const body = `
+${defs.join("\n")}
 <rect x=".5" y=".5" width="299" height="194" rx="12" fill="${t.card}" stroke="${t.border}"/>
 <text x="20" y="30" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="650" fill="${t.foreground}">Top Languages</text>
 ${bar.join("\n")}
@@ -213,71 +275,113 @@ ${legends.join("\n")}
   return svg(300, 195, "Top Languages · zhoujinq", body);
 }
 
-async function fetchJson(url) {
+export function aggregateLanguages(languageResults, limit = 8) {
+  const totals = Object.create(null);
+  if (Array.isArray(languageResults)) {
+    for (const result of languageResults) {
+      if (!result || typeof result !== "object") continue;
+      for (const [language, bytes] of Object.entries(result)) {
+        if (typeof bytes !== "number" || !Number.isFinite(bytes) || bytes <= 0) continue;
+        totals[language] = (totals[language] ?? 0) + bytes;
+      }
+    }
+  }
+  return Object.entries(totals)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, Math.max(0, limit))
+    .map(([name, value]) => ({
+      name,
+      value,
+      color: Object.hasOwn(languageColors, name) ? languageColors[name] : languageColors.Other,
+    }));
+}
+
+function retryDelayMs(response, attempt) {
+  const retryAfter = response?.headers?.get?.("retry-after");
+  if (retryAfter != null && retryAfter !== "") {
+    const seconds = Number(retryAfter);
+    if (Number.isFinite(seconds) && seconds > 0) {
+      return Math.min(seconds * 1000, 10000);
+    }
+  }
+  return attempt * 1000;
+}
+
+export async function fetchJson(
+  url,
+  { fetchImpl = fetch, sleep = defaultSleep, tokenValue = token, timeoutMs = 30000, maxAttempts = 3 } = {},
+) {
   const headers = {
     Accept: "application/vnd.github+json",
     "User-Agent": "zhoujinq-profile-generator",
     "X-GitHub-Api-Version": "2022-11-28",
   };
-  if (token) headers.Authorization = `Bearer ${token}`;
-  for (let attempt = 1; attempt <= 3; attempt += 1) {
+  if (tokenValue) headers.Authorization = `Bearer ${tokenValue}`;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
-      const response = await fetch(url, { headers, signal: AbortSignal.timeout(30000) });
+      const response = await fetchImpl(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
       if (!response.ok) {
         const detail = await response.text();
-        if (response.status >= 500 && attempt < 3) continue;
-        throw new Error(`GitHub API ${response.status} for ${url}: ${detail.slice(0, 240)}`);
+        const isRetryableStatus =
+          response.status >= 500 ||
+          response.status === 429 ||
+          (response.status === 403 && Boolean(response.headers?.get?.("retry-after")));
+        if (isRetryableStatus && attempt < maxAttempts) {
+          await sleep(retryDelayMs(response, attempt));
+          continue;
+        }
+        const error = new Error(`GitHub API ${response.status} for ${url}: ${detail.slice(0, 240)}`);
+        error.retryable = false;
+        throw error;
       }
       return await response.json();
     } catch (error) {
-      if (attempt === 3 || error.message.startsWith("GitHub API 4")) throw error;
-      await new Promise((resolve) => setTimeout(resolve, attempt * 1000));
+      if (attempt === maxAttempts || error?.retryable === false) throw error;
+      await sleep(attempt * 1000);
     }
   }
   throw new Error(`Unreachable retry state for ${url}`);
 }
 
-async function publicData() {
-  const user = await fetchJson(`https://api.github.com/users/${username}`);
+export async function publicData({ fetchJsonImpl = fetchJson, now = Date.now() } = {}) {
+  const user = await fetchJsonImpl(`https://api.github.com/users/${username}`);
   const repos = [];
   for (let page = 1; ; page += 1) {
-    const batch = await fetchJson(`https://api.github.com/users/${username}/repos?per_page=100&page=${page}&type=owner&sort=updated`);
+    const batch = await fetchJsonImpl(
+      `https://api.github.com/users/${username}/repos?per_page=100&page=${page}&type=owner&sort=updated`,
+    );
+    if (!Array.isArray(batch)) break;
     repos.push(...batch);
     if (batch.length < 100) break;
   }
-  const originalRepos = repos.filter((repo) => !repo.fork);
+  const originalRepos = repos.filter((repo) => repo && !repo.fork);
   const languageResults = [];
   for (const repo of originalRepos) {
-    languageResults.push(repo.languages_url ? await fetchJson(repo.languages_url) : {});
+    languageResults.push(repo.languages_url ? await fetchJsonImpl(repo.languages_url) : {});
   }
-  const totals = {};
-  for (const result of languageResults) {
-    for (const [language, bytes] of Object.entries(result)) {
-      totals[language] = (totals[language] ?? 0) + bytes;
-    }
-  }
-  const languages = Object.entries(totals)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 8)
-    .map(([name, value]) => ({ name, value, color: languageColors[name] ?? languageColors.Other }));
+  const languages = aggregateLanguages(languageResults, 8);
   const [pullRequests, issues] = await Promise.all([
-    fetchJson(`https://api.github.com/search/issues?q=${encodeURIComponent(`author:${username} type:pr`)}&per_page=1`),
-    fetchJson(`https://api.github.com/search/issues?q=${encodeURIComponent(`author:${username} type:issue`)}&per_page=1`),
+    fetchJsonImpl(
+      `https://api.github.com/search/issues?q=${encodeURIComponent(`author:${username} type:pr is:public`)}&per_page=1`,
+    ),
+    fetchJsonImpl(
+      `https://api.github.com/search/issues?q=${encodeURIComponent(`author:${username} type:issue is:public`)}&per_page=1`,
+    ),
   ]);
   return {
     stats: {
-      publicRepos: user.public_repos,
-      stars: originalRepos.reduce((sum, repo) => sum + repo.stargazers_count, 0),
-      forks: originalRepos.reduce((sum, repo) => sum + repo.forks_count, 0),
-      pullRequests: pullRequests.total_count,
-      issues: issues.total_count,
-      date: new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString().slice(0, 10),
+      publicRepos: Number(user?.public_repos) || 0,
+      stars: originalRepos.reduce((sum, repo) => sum + (Number(repo.stargazers_count) || 0), 0),
+      forks: originalRepos.reduce((sum, repo) => sum + (Number(repo.forks_count) || 0), 0),
+      pullRequests: Number(pullRequests?.total_count) || 0,
+      issues: Number(issues?.total_count) || 0,
+      date: new Date(now + 8 * 60 * 60 * 1000).toISOString().slice(0, 10),
     },
     languages,
   };
 }
 
-function snakeOptions(mode) {
+export function snakeOptions(mode) {
   const t = theme[mode];
   return {
     colorDots: [t.contributionEmpty, ...t.contributionLevels],
@@ -290,7 +394,21 @@ function snakeOptions(mode) {
   };
 }
 
+export function injectReducedMotion(svgContent) {
+  if (typeof svgContent !== "string" || !svgContent.includes("<svg")) {
+    throw new Error("Invalid snake SVG content");
+  }
+  if (svgContent.includes("prefers-reduced-motion")) {
+    return svgContent;
+  }
+  return svgContent.replace(
+    /<style(\s[^>]*)?>/,
+    "$&@media (prefers-reduced-motion: reduce){*{animation-play-state:paused!important}}",
+  );
+}
+
 async function generateSnake() {
+  const { generateSnakeAnimation } = await import("generate-snake-animation");
   const results = await generateSnakeAnimation(
     { platform: "github", username, githubToken: token || undefined },
     modes.map((mode) => ({
@@ -301,39 +419,44 @@ async function generateSnake() {
   );
   await Promise.all(
     modes.map(async (mode, index) => {
-      const content = String(results[index]);
-      const paused = content.replace(
-        "<style>",
-        "<style>@media (prefers-reduced-motion: reduce){*{animation-play-state:paused!important}}",
-      );
-      await save(`assets/snake-${mode}.svg`, paused);
+      const content = String(results[index] ?? "");
+      await save(`assets/snake-${mode}.svg`, injectReducedMotion(content));
     }),
   );
 }
 
-console.log("Generating identity, stack and project cards…");
-const previews = {};
-for (const project of projects) {
-  const buf = await readFile(outputPath(`assets/previews/${project.repo}.png`));
-  previews[project.repo] = buf.toString("base64");
+export async function generateAll() {
+  console.log("Generating identity, stack and project cards…");
+  const previews = {};
+  for (const project of projects) {
+    const buf = await readFile(outputPath(`assets/previews/${project.repo}.png`));
+    previews[project.repo] = buf.toString("base64");
+  }
+  await Promise.all([
+    ...modes.map((mode) => save(`assets/banner-${mode}.svg`, banner(mode))),
+    ...modes.map((mode) => save(`assets/stack-${mode}.svg`, stack(mode))),
+    ...projects.flatMap((project, index) =>
+      modes.map((mode) =>
+        save(`assets/cards/pin-${project.repo}-${mode}.svg`, projectCard(project, index, mode, previews[project.repo])),
+      ),
+    ),
+  ]);
+
+  console.log("Fetching public GitHub statistics…");
+  const data = await publicData();
+  await Promise.all(
+    modes.flatMap((mode) => [
+      save(`assets/cards/stats-${mode}.svg`, statsCard(data.stats, mode)),
+      save(`assets/cards/top-langs-${mode}.svg`, topLanguagesCard(data.languages, mode)),
+    ]),
+  );
+
+  console.log("Generating the contribution snake…");
+  await generateSnake();
+  console.log(`Done: ${projects.length + 2} card types, two themes, stats and animated snake for @${username}.`);
 }
-await Promise.all([
-  ...modes.map((mode) => save(`assets/banner-${mode}.svg`, banner(mode))),
-  ...modes.map((mode) => save(`assets/stack-${mode}.svg`, stack(mode))),
-  ...projects.flatMap((project, index) =>
-    modes.map((mode) => save(`assets/cards/pin-${project.repo}-${mode}.svg`, projectCard(project, index, mode, previews[project.repo]))),
-  ),
-]);
 
-console.log("Fetching public GitHub statistics…");
-const data = await publicData();
-await Promise.all(
-  modes.flatMap((mode) => [
-    save(`assets/cards/stats-${mode}.svg`, statsCard(data.stats, mode)),
-    save(`assets/cards/top-langs-${mode}.svg`, topLanguagesCard(data.languages, mode)),
-  ]),
-);
-
-console.log("Generating the contribution snake…");
-await generateSnake();
-console.log(`Done: ${projects.length + 2} card types, two themes, stats and animated snake for @${username}.`);
+const isMainModule = Boolean(process.argv[1]) && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMainModule) {
+  await generateAll();
+}
