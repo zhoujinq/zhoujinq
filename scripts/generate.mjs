@@ -255,7 +255,8 @@ export function topLanguagesCard(languages, mode) {
       const column = index % 2;
       const lx = 20 + column * 142;
       const ly = 82 + row * 24;
-      const percentage = `${(ratio * 100).toFixed(2)}%`;
+      const percent = ratio * 100;
+      const percentage = percent > 0 && percent < 0.01 ? "&lt;0.01%" : `${percent.toFixed(2)}%`;
       legends.push(`<circle cx="${lx + 4}" cy="${ly - 4}" r="4" fill="${color}"/>
 <text x="${lx + 14}" y="${ly}" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="${t.muted}">${escapeXml(language.name)} ${percentage}</text>`);
     });
@@ -296,15 +297,50 @@ export function aggregateLanguages(languageResults, limit = 8) {
     }));
 }
 
-function retryDelayMs(response, attempt) {
-  const retryAfter = response?.headers?.get?.("retry-after");
-  if (retryAfter != null && retryAfter !== "") {
+function headerValue(response, name) {
+  const value = response?.headers?.get?.(name);
+  if (value == null) return "";
+  return String(value).trim();
+}
+
+function retryDelayMs(response, attempt, now = Date.now()) {
+  const retryAfter = headerValue(response, "retry-after");
+  if (retryAfter !== "") {
     const seconds = Number(retryAfter);
     if (Number.isFinite(seconds) && seconds > 0) {
       return Math.min(seconds * 1000, 10000);
     }
+    if (!Number.isFinite(seconds)) {
+      const when = Date.parse(retryAfter);
+      if (Number.isFinite(when)) {
+        const delay = when - now;
+        if (delay > 0) return Math.min(delay, 10000);
+      }
+    }
+  }
+  if (headerValue(response, "x-ratelimit-remaining") === "0") {
+    const reset = Number(headerValue(response, "x-ratelimit-reset"));
+    if (Number.isFinite(reset) && reset > 0) {
+      const delay = reset * 1000 - now;
+      if (delay > 0) return Math.min(delay, 10000);
+    }
   }
   return attempt * 1000;
+}
+
+function isRateLimited(response) {
+  if (response.status === 429) return true;
+  if (response.status !== 403) return false;
+  return headerValue(response, "retry-after") !== "" || headerValue(response, "x-ratelimit-remaining") === "0";
+}
+
+function requireCount(value, label) {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    const error = new Error(`GitHub API response missing ${label}`);
+    error.retryable = false;
+    throw error;
+  }
+  return value;
 }
 
 export async function fetchJson(
@@ -322,10 +358,7 @@ export async function fetchJson(
       const response = await fetchImpl(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
       if (!response.ok) {
         const detail = await response.text();
-        const isRetryableStatus =
-          response.status >= 500 ||
-          response.status === 429 ||
-          (response.status === 403 && Boolean(response.headers?.get?.("retry-after")));
+        const isRetryableStatus = response.status >= 500 || isRateLimited(response);
         if (isRetryableStatus && attempt < maxAttempts) {
           await sleep(retryDelayMs(response, attempt));
           continue;
@@ -350,11 +383,17 @@ export async function publicData({ fetchJsonImpl = fetchJson, now = Date.now() }
     const batch = await fetchJsonImpl(
       `https://api.github.com/users/${username}/repos?per_page=100&page=${page}&type=owner&sort=updated`,
     );
-    if (!Array.isArray(batch)) break;
+    if (!Array.isArray(batch)) {
+      const error = new Error(`GitHub API repository list was not an array for page ${page}`);
+      error.retryable = false;
+      throw error;
+    }
     repos.push(...batch);
     if (batch.length < 100) break;
   }
-  const originalRepos = repos.filter((repo) => repo && !repo.fork);
+  const originalRepos = repos.filter(
+    (repo) => repo && !repo.fork && repo.private !== true && repo.visibility !== "private",
+  );
   const languageResults = [];
   for (const repo of originalRepos) {
     languageResults.push(repo.languages_url ? await fetchJsonImpl(repo.languages_url) : {});
@@ -370,11 +409,11 @@ export async function publicData({ fetchJsonImpl = fetchJson, now = Date.now() }
   ]);
   return {
     stats: {
-      publicRepos: Number(user?.public_repos) || 0,
+      publicRepos: requireCount(user?.public_repos, "public_repos"),
       stars: originalRepos.reduce((sum, repo) => sum + (Number(repo.stargazers_count) || 0), 0),
       forks: originalRepos.reduce((sum, repo) => sum + (Number(repo.forks_count) || 0), 0),
-      pullRequests: Number(pullRequests?.total_count) || 0,
-      issues: Number(issues?.total_count) || 0,
+      pullRequests: requireCount(pullRequests?.total_count, "pull request count"),
+      issues: requireCount(issues?.total_count, "issue count"),
       date: new Date(now + 8 * 60 * 60 * 1000).toISOString().slice(0, 10),
     },
     languages,

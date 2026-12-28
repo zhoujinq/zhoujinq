@@ -235,3 +235,165 @@ test("publicData paginates, excludes forks, and scopes PR/issue queries to is:pu
     assert.match(u, /is%3Apublic/);
   }
 });
+
+test("fetchJson retries primary rate limits and honors Retry-After HTTP dates", async () => {
+  const sleeps = [];
+  let calls = 0;
+  const reset = Math.floor(Date.now() / 1000) + 4;
+  const data = await fetchJson("https://api.github.com/test", {
+    fetchImpl: async () => {
+      calls += 1;
+      if (calls === 1) {
+        return {
+          ok: false,
+          status: 403,
+          headers: new Headers({
+            "x-ratelimit-remaining": "0",
+            "x-ratelimit-reset": String(reset),
+          }),
+          text: async () => "API rate limit exceeded",
+        };
+      }
+      return { ok: true, status: 200, headers: new Headers(), json: async () => ({ ok: true }) };
+    },
+    sleep: async (ms) => sleeps.push(ms),
+    tokenValue: "",
+  });
+  assert.deepEqual(data, { ok: true });
+  assert.equal(calls, 2);
+  assert.equal(sleeps.length, 1);
+  assert.ok(sleeps[0] > 1000 && sleeps[0] <= 10000, "expected reset-based delay, got " + sleeps[0]);
+
+  const dateSleeps = [];
+  let dateCalls = 0;
+  const future = new Date(Date.now() + 4500).toUTCString();
+  await fetchJson("https://api.github.com/test", {
+    fetchImpl: async () => {
+      dateCalls += 1;
+      if (dateCalls === 1) {
+        return {
+          ok: false,
+          status: 429,
+          headers: new Headers({ "retry-after": future }),
+          text: async () => "rate limit",
+        };
+      }
+      return { ok: true, status: 200, headers: new Headers(), json: async () => ({ ok: true }) };
+    },
+    sleep: async (ms) => dateSleeps.push(ms),
+    tokenValue: "",
+  });
+  assert.equal(dateCalls, 2);
+  assert.equal(dateSleeps.length, 1);
+  assert.ok(dateSleeps[0] > 1000 && dateSleeps[0] <= 10000, "expected HTTP-date delay, got " + dateSleeps[0]);
+
+  let deniedCalls = 0;
+  await assert.rejects(
+    () =>
+      fetchJson("https://api.github.com/denied", {
+        fetchImpl: async () => {
+          deniedCalls += 1;
+          return {
+            ok: false,
+            status: 403,
+            headers: new Headers({ "x-ratelimit-remaining": "12" }),
+            text: async () => "forbidden",
+          };
+        },
+        sleep: async () => {},
+        tokenValue: "",
+      }),
+    /GitHub API 403/,
+  );
+  assert.equal(deniedCalls, 1);
+});
+
+test("publicData rejects malformed listings and keeps private repositories out of public cards", async () => {
+  await assert.rejects(
+    () =>
+      publicData({
+        fetchJsonImpl: async (url) => {
+          if (url.endsWith("/users/zhoujinq")) return { public_repos: 1 };
+          if (url.includes("/users/zhoujinq/repos")) return { message: "unexpected" };
+          if (url.includes("search")) return { total_count: 1 };
+          throw new Error(url);
+        },
+      }),
+    /repository list was not an array/,
+  );
+
+  await assert.rejects(
+    () =>
+      publicData({
+        fetchJsonImpl: async (url) => {
+          if (url.endsWith("/users/zhoujinq")) return { public_repos: 1 };
+          if (url.includes("/users/zhoujinq/repos")) return [];
+          if (url.includes("search")) return { message: "unexpected" };
+          throw new Error(url);
+        },
+      }),
+    /missing pull request count/,
+  );
+
+  const seen = [];
+  const result = await publicData({
+    fetchJsonImpl: async (url) => {
+      seen.push(url);
+      if (url.endsWith("/users/zhoujinq")) return { public_repos: 1 };
+      if (url.includes("/users/zhoujinq/repos")) {
+        return [
+          {
+            fork: false,
+            private: false,
+            stargazers_count: 2,
+            forks_count: 1,
+            languages_url: "https://api.github.com/repos/zhoujinq/pub/languages",
+          },
+          {
+            fork: false,
+            private: true,
+            stargazers_count: 9,
+            forks_count: 4,
+            languages_url: "https://api.github.com/repos/zhoujinq/secret/languages",
+          },
+          {
+            fork: false,
+            visibility: "private",
+            stargazers_count: 3,
+            forks_count: 2,
+            languages_url: "https://api.github.com/repos/zhoujinq/hidden/languages",
+          },
+        ];
+      }
+      if (url.endsWith("/pub/languages")) return { HTML: 100 };
+      if (url.includes("/secret/languages") || url.includes("/hidden/languages")) {
+        throw new Error("private language endpoint should not be requested: " + url);
+      }
+      if (url.includes("type%3Apr")) return { total_count: 0 };
+      if (url.includes("type%3Aissue")) return { total_count: 0 };
+      throw new Error("Unexpected URL: " + url);
+    },
+    now: Date.UTC(2026, 11, 28, 4, 0, 0),
+  });
+  assert.equal(result.stats.stars, 2);
+  assert.equal(result.stats.forks, 1);
+  assert.equal(result.stats.pullRequests, 0);
+  assert.deepEqual(
+    result.languages.map((language) => [language.name, language.value]),
+    [["HTML", 100]],
+  );
+  assert.equal(seen.some((url) => url.includes("/secret/") || url.includes("/hidden/")), false);
+});
+
+test("topLanguagesCard shows a nonzero share below 0.01% as &lt;0.01%", () => {
+  const out = topLanguagesCard(
+    [
+      { name: "HTML", value: 99999, color: "#e34c26" },
+      { name: "VBScript", value: 1, color: "#8b8378" },
+    ],
+    "light",
+  );
+  assert.match(out, /VBScript &lt;0\.01%/);
+  assert.doesNotMatch(out, /VBScript 0\.00%/);
+  assert.match(out, /HTML 100\.00%/);
+});
