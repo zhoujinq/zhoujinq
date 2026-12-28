@@ -2,17 +2,22 @@
 <title id="title">Top Languages · zhoujinq</title>
 <desc id="desc">Top Languages · zhoujinq · zhoujinq GitHub profile</desc>
 
+<defs>
+  <clipPath id="lang-bar-light"><rect x="20" y="47" width="260" height="9" rx="2"/></clipPath>
+</defs>
 <rect x=".5" y=".5" width="299" height="194" rx="12" fill="#fffefa" stroke="#e7e0d5"/>
 <text x="20" y="30" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="650" fill="#282522">Top Languages</text>
 <rect x="20" y="47" width="260" height="9" rx="2" fill="#e7e0d5"/>
-<rect x="20.00" y="47" width="241.22" height="9" rx="2" fill="#e34c26"/>
-<rect x="261.22" y="47" width="9.45" height="9" rx="2" fill="#3572a5"/>
-<rect x="270.66" y="47" width="6.74" height="9" rx="2" fill="#f1e05a"/>
-<rect x="277.41" y="47" width="1.90" height="9" rx="2" fill="#3178c6"/>
-<rect x="279.31" y="47" width="1.00" height="9" rx="2" fill="#8b8378"/>
-<rect x="280.31" y="47" width="1.00" height="9" rx="2" fill="#663399"/>
-<rect x="281.31" y="47" width="1.00" height="9" rx="2" fill="#8b8378"/>
-<rect x="282.31" y="47" width="1.00" height="9" rx="2" fill="#8b8378"/>
+<g clip-path="url(#lang-bar-light)">
+<rect x="20.00" y="47" width="238.14" height="9" fill="#e34c26"/>
+<rect x="258.14" y="47" width="9.33" height="9" fill="#3572a5"/>
+<rect x="267.46" y="47" width="6.66" height="9" fill="#f1e05a"/>
+<rect x="274.12" y="47" width="1.88" height="9" fill="#3178c6"/>
+<rect x="276.00" y="47" width="1.00" height="9" fill="#8b8378"/>
+<rect x="277.00" y="47" width="1.00" height="9" fill="#663399"/>
+<rect x="278.00" y="47" width="1.00" height="9" fill="#8b8378"/>
+<rect x="279.00" y="47" width="1.00" height="9" fill="#8b8378"/>
+</g>
 <circle cx="24" cy="78" r="4" fill="#e34c26"/>
 <text x="34" y="82" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#756e64">HTML 92.78%</text>
 <circle cx="166" cy="78" r="4" fill="#3572a5"/>
