@@ -9,23 +9,23 @@
 <text x="20" y="30" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="18" font-weight="650" fill="#282522">Top Languages</text>
 <rect x="20" y="47" width="260" height="9" rx="2" fill="#e7e0d5"/>
 <g clip-path="url(#lang-bar-light)">
-<rect x="20.00" y="47" width="235.51" height="9" fill="#e34c26"/>
-<rect x="255.51" y="47" width="9.97" height="9" fill="#3572a5"/>
-<rect x="265.48" y="47" width="8.49" height="9" fill="#f1e05a"/>
-<rect x="273.96" y="47" width="2.04" height="9" fill="#3178c6"/>
+<rect x="20.00" y="47" width="234.11" height="9" fill="#e34c26"/>
+<rect x="254.11" y="47" width="10.29" height="9" fill="#3572a5"/>
+<rect x="264.40" y="47" width="9.63" height="9" fill="#f1e05a"/>
+<rect x="274.03" y="47" width="1.97" height="9" fill="#3178c6"/>
 <rect x="276.00" y="47" width="1.00" height="9" fill="#8b8378"/>
 <rect x="277.00" y="47" width="1.00" height="9" fill="#663399"/>
 <rect x="278.00" y="47" width="1.00" height="9" fill="#8b8378"/>
 <rect x="279.00" y="47" width="1.00" height="9" fill="#8b8378"/>
 </g>
 <circle cx="24" cy="78" r="4" fill="#e34c26"/>
-<text x="34" y="82" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#756e64">HTML 91.76%</text>
+<text x="34" y="82" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#756e64">HTML 91.21%</text>
 <circle cx="166" cy="78" r="4" fill="#3572a5"/>
-<text x="176" y="82" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#756e64">Python 3.88%</text>
+<text x="176" y="82" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#756e64">Python 4.01%</text>
 <circle cx="24" cy="102" r="4" fill="#f1e05a"/>
-<text x="34" y="106" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#756e64">JavaScript 3.31%</text>
+<text x="34" y="106" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#756e64">JavaScript 3.75%</text>
 <circle cx="166" cy="102" r="4" fill="#3178c6"/>
-<text x="176" y="106" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#756e64">TypeScript 0.79%</text>
+<text x="176" y="106" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#756e64">TypeScript 0.77%</text>
 <circle cx="24" cy="126" r="4" fill="#8b8378"/>
 <text x="34" y="130" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#756e64">PowerShell 0.20%</text>
 <circle cx="166" cy="126" r="4" fill="#663399"/>
