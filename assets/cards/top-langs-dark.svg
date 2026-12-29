@@ -31,8 +31,8 @@
 <circle cx="166" cy="126" r="4" fill="#663399"/>
 <text x="176" y="130" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">CSS 0.06%</text>
 <circle cx="24" cy="150" r="4" fill="#8b8378"/>
-<text x="34" y="154" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">VBScript 0.00%</text>
+<text x="34" y="154" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">VBScript &lt;0.01%</text>
 <circle cx="166" cy="150" r="4" fill="#8b8378"/>
-<text x="176" y="154" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">Batchfile 0.00%</text>
+<text x="176" y="154" font-family="Segoe UI, PingFang SC, Microsoft YaHei, sans-serif" font-size="10.5" fill="#b0a79b">Batchfile &lt;0.01%</text>
 <text x="20" y="181" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9" fill="#b0a79b" letter-spacing=".4">BY CODE BYTES · PUBLIC REPOS</text>
 </svg>
